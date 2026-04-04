@@ -3,6 +3,8 @@ import * as z from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import API from '../api.js';
 
 const registerSchema = z.object({
     username:z.string().min(3,'username must be of atleast length 3').max(20,'username lenght must not be greater than 20'),
@@ -15,8 +17,17 @@ const Signup = () => {
         resolver:zodResolver(registerSchema)
     })
 
-    const onSubmit = (data)=>{
-        console.log("register data",data);
+    const navigate = useNavigate();
+
+    const onSubmit = async (data)=>{
+        try {
+          const response = await API.post('/signup',data);
+          console.log(response.data)
+          navigate('/dashboard');
+        } catch (err) {
+          console.error(err.response?.data?.msg);
+          alert(err.response?.data?.msg || 'signup failed');
+        }
     }
   return (
     <div className='flex flex-col items-center min-h-screen py-20 bg-neutral-200 max-w-4xl mx-auto'>

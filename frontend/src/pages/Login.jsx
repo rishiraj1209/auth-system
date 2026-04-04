@@ -3,6 +3,8 @@ import * as z from 'zod';
 import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod'
 import { Link } from 'react-router-dom';
+import API from '../api';
+import { useNavigate } from 'react-router-dom';
 
 const loginSchema = z.object({
     email:z.email("Invalid email adress"),
@@ -10,12 +12,22 @@ const loginSchema = z.object({
 });
 
 const Login = () => {
+  const navigate = useNavigate();
     const {register,handleSubmit,formState:{errors}} = useForm({
         resolver:zodResolver(loginSchema)
     })
 
-    const onSubmit = (data)=>{
-        console.log("valid data",data);
+    const onSubmit = async (data)=>{
+      try {
+        const response = await API.post('/login',data);
+        console.log(response.data);
+
+        navigate('/dashboard');
+      } catch (err) {
+        console.error(err.response?.data?.msg);
+        alert(err.response?.data?.msg || "Login failed");
+      }
+        
     }
   return (
     <div className='flex flex-col items-center min-h-screen py-20 bg-neutral-200 max-w-4xl mx-auto'>
